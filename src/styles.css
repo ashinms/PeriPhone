@@ -3,7 +3,7 @@
 body { margin: 0; min-width: 320px; min-height: 100vh; overflow: hidden; }
 button { font: inherit; color: inherit; cursor: pointer; }
 .app { width: 100vw; height: 100vh; overflow: hidden; padding: clamp(14px, 2.5vw, 34px); display: flex; flex-direction: column; gap: clamp(12px, 2vh, 26px); background: radial-gradient(circle at 20% 10%, #22253e 0, transparent 36%), radial-gradient(circle at 80% 80%, #172c32 0, transparent 40%), #090b10; }
-.topbar, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #9da4b5; font-size: 11px; letter-spacing: .12em; }.topbar { cursor: grab; user-select: none; }.topbar:active { cursor: grabbing; }.header-actions { display: flex; align-items: center; gap: 10px; }.header-actions button { cursor: pointer; }
+.topbar, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: #9da4b5; font-size: 11px; letter-spacing: .12em; }.header-actions { display: flex; align-items: center; gap: 10px; }.header-actions button { cursor: pointer; }
 .brand, .connection, .clock, .prototype { display: flex; align-items: center; gap: 8px; }
 .brand { color: #fff; font-weight: 800; letter-spacing: .2em; }
 .connection { color: #73e0c0; }

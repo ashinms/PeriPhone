@@ -18,7 +18,7 @@
       "minHeight": 270,
       "resizable": true,
       "fullscreen": false,
-      "decorations": false
+      "decorations": true
     }],
     "security": { "csp": null }
   },
