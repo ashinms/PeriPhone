@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "PeriPhone",
+  "version": "0.1.0",
+  "identifier": "com.periphone.dashboard",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{
+      "title": "PeriPhone",
+      "width": 960,
+      "height": 540,
+      "minWidth": 480,
+      "minHeight": 270,
+      "resizable": true,
+      "fullscreen": false
+    }],
+    "security": { "csp": null }
+  },
+  "bundle": { "active": true, "targets": "all" }
+}
