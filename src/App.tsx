@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Activity, Clock3, Cpu, HardDrive, MemoryStick, MonitorUp, Music2, Pause, Play, SkipBack, SkipForward, Wifi } from "lucide-react";
-import { isSpotifyConnected, login } from "./spotify";
+import { currentPlayback, isSpotifyConnected, login, playbackAction, type SpotifyPlayback } from "./spotify";
 
 type Mode = "dashboard" | "now-playing" | "clock";
 
@@ -13,15 +13,19 @@ function Stat({ icon: Icon, label, value }: { icon: typeof Cpu; label: string; v
 export function App() {
   const [mode, setMode] = useState<Mode>("dashboard");
   const [playing, setPlaying] = useState(true);
+  const [liveTrack, setLiveTrack] = useState<SpotifyPlayback | null>(null);
   const [time, setTime] = useState(new Date());
   const [connected, setConnected] = useState(isSpotifyConnected());
 
   useEffect(() => { const timer = window.setInterval(() => setTime(new Date()), 1000); return () => window.clearInterval(timer); }, []);
+  useEffect(() => { const refresh = () => currentPlayback().then((value) => { setLiveTrack(value); if (value) setPlaying(value.playing); }).catch(() => undefined); refresh(); const timer = window.setInterval(refresh, 5000); return () => window.clearInterval(timer); }, [connected]);
+  const activeTrack = liveTrack || track;
+  const control = async (action: "play" | "pause" | "next" | "previous") => { if (!connected) return; await playbackAction(action); const value = await currentPlayback(); setLiveTrack(value); if (value) setPlaying(value.playing); };
 
   return <main className={`app mode-${mode}`}>
     <header className="topbar"><div className="brand"><Activity size={18} /> PERIPHONE</div><div className="connection"><Wifi size={14} /> PC CONNECTED</div><button className="spotify-login" onClick={() => login().catch(console.error)}>{connected ? "SPOTIFY CONNECTED" : "CONNECT SPOTIFY"}</button></header>
     {mode === "clock" ? <section className="clock-view"><span className="eyebrow">PERIPHONE // LOCAL TIME</span><time>{time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time><span>{time.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}</span></section> : <>
-      <section className="hero"><div className="art-wrap"><img src={track.art} alt="Album artwork" /></div><div className="track-info"><span className="eyebrow">NOW PLAYING</span><h1>{track.title}</h1><p>{track.artist} <span>·</span> {track.album}</p><div className="progress"><div className="progress-fill" /></div><div className="times"><span>2:14</span><span>4:03</span></div><div className="controls"><button aria-label="Previous"><SkipBack size={18} /></button><button className="play" aria-label={playing ? "Pause" : "Play"} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={22} /> : <Play size={22} />}</button><button aria-label="Next"><SkipForward size={18} /></button></div></div></section>
+      <section className="hero"><div className="art-wrap"><img src={activeTrack.art} alt="Album artwork" /></div><div className="track-info"><span className="eyebrow">{liveTrack ? "NOW PLAYING" : "SPOTIFY NOT PLAYING"}</span><h1>{activeTrack.title}</h1><p>{activeTrack.artist} <span>·</span> {activeTrack.album}</p><div className="progress"><div className="progress-fill" style={{ width: `${liveTrack?.duration ? (liveTrack.progress / liveTrack.duration) * 100 : 55}%` }} /></div><div className="times"><span>{liveTrack ? `${Math.floor(liveTrack.progress / 60000)}:${String(Math.floor(liveTrack.progress / 1000) % 60).padStart(2, "0")}` : "2:14"}</span><span>{liveTrack ? `${Math.floor(liveTrack.duration / 60000)}:${String(Math.floor(liveTrack.duration / 1000) % 60).padStart(2, "0")}` : "4:03"}</span></div><div className="controls"><button aria-label="Previous" onClick={() => control("previous")}><SkipBack size={18} /></button><button className="play" aria-label={playing ? "Pause" : "Play"} onClick={() => { setPlaying(!playing); control(playing ? "pause" : "play"); }}>{playing ? <Pause size={22} /> : <Play size={22} />}</button><button aria-label="Next" onClick={() => control("next")}><SkipForward size={18} /></button></div></div></section>
       <section className="stats"><Stat icon={Cpu} label="CPU" value="42%" /><Stat icon={MemoryStick} label="MEMORY" value="68%" /><Stat icon={MonitorUp} label="GPU" value="31%" /><Stat icon={HardDrive} label="DISK" value="24%" /><Stat icon={Wifi} label="NET" value="1.2 MB/s" /></section>
     </>}
     <footer><div className="clock"><Clock3 size={15} /> {time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div><div className="mode-switcher"><button className={mode === "dashboard" ? "active" : ""} onClick={() => setMode("dashboard")}>DASHBOARD</button><button className={mode === "now-playing" ? "active" : ""} onClick={() => setMode("now-playing")}>NOW PLAYING</button><button className={mode === "clock" ? "active" : ""} onClick={() => setMode("clock")}>CLOCK</button></div><span className="prototype"><Music2 size={14} /> MOCK DATA</span></footer>

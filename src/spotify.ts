@@ -34,3 +34,9 @@ export async function finishLogin() {
 }
 
 export function isSpotifyConnected() { const token = localStorage.getItem("spotify_token"); return Boolean(token); }
+
+export type SpotifyPlayback = { title: string; artist: string; album: string; art: string; progress: number; duration: number; playing: boolean };
+function token() { const raw = localStorage.getItem("spotify_token"); return raw ? JSON.parse(raw).access_token as string : null; }
+async function api(path: string, init: RequestInit = {}) { const access = token(); if (!access) return null; const response = await fetch(`https://api.spotify.com/v1${path}`, { ...init, headers: { Authorization: `Bearer ${access}`, ...(init.headers || {}) } }); if (response.status === 204) return null; if (!response.ok) { if (response.status === 401) localStorage.removeItem("spotify_token"); return null; } return response.json(); }
+export async function currentPlayback(): Promise<SpotifyPlayback | null> { const data = await api("/me/player"); if (!data?.item) return null; return { title: data.item.name, artist: data.item.artists.map((artist: { name: string }) => artist.name).join(", "), album: data.item.album.name, art: data.item.album.images?.[0]?.url || "", progress: data.progress_ms || 0, duration: data.item.duration_ms || 0, playing: Boolean(data.is_playing) }; }
+export async function playbackAction(action: "play" | "pause" | "next" | "previous") { const methods: Record<string, [string, string]> = { play: ["PUT", "/me/player/play"], pause: ["PUT", "/me/player/pause"], next: ["POST", "/me/player/next"], previous: ["POST", "/me/player/previous"] }; const [method, path] = methods[action]; await api(path, { method }); }
